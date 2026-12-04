@@ -1,18 +1,67 @@
+/* The button is just a frame: it sets the size and the 3D "camera". */
 .card {
   aspect-ratio: 1; /* always square, whatever width the grid gives it */
-  font-size: 2.5rem;
+  padding: 0;
   border: none;
-  border-radius: 12px;
-  background: #4f46e5; /* face-down colour */
-  color: white;
+  background: none; /* the faces provide the colour */
+  font-size: 2.5rem;
   cursor: pointer;
+  perspective: 600px; /* how strong the 3D effect is; lower = more dramatic */
 }
 
-.card--face-up {
-  background: #f5f5f4; /* face-up colour */
+/* The inner box is what actually rotates. */
+.card__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d; /* keep children in 3D space, not flattened */
+  transition: transform 0.4s;
+}
+
+/* React only adds/removes this class; CSS animates the change. */
+.card--face-up .card__inner {
+  transform: rotateY(180deg);
+}
+
+/* Both faces sit on top of each other, filling the card. */
+.card__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  backface-visibility: hidden; /* hide a face when it points away from us */
+}
+
+.card__face--back {
+  background: #4f46e5;
+  color: white;
+}
+
+/* Pre-rotated 180deg so that after the card turns, this face points at us. */
+.card__face--front {
+  background: #f5f5f4;
+  transform: rotateY(180deg);
 }
 
 .card--matched {
-  background: #bbf7d0; /* green: this pair is done */
   cursor: default;
+}
+
+.card--matched .card__face--front {
+  background: #bbf7d0; /* green: this pair is done */
+}
+
+.card:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* Respect people who ask their OS to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  .card__inner {
+    transition: none;
+  }
 }
