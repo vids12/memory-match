@@ -31,6 +31,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
+  box-shadow: 0 2px 6px rgb(30 27 75 / 25%);
   backface-visibility: hidden; /* hide a face when it points away from us */
 }
 

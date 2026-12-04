@@ -1,5 +1,13 @@
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: system-ui, sans-serif;
   text-align: center;
+  color: #1e1b4b;
+  background: linear-gradient(160deg, #eef2ff, #fae8ff);
+}
+
+h1 {
+  margin: 0;
+  padding-top: 24px;
 }
