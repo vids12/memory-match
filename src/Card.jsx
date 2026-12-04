@@ -1,7 +1,5 @@
 import './Card.css'
 
-// `onClick` is a prop that holds a FUNCTION. The parent decides what a click
-// does; the Card only knows "when I'm clicked, call this".
 function Card({ card, onClick }) {
   const isFaceUp = card.isFlipped || card.isMatched
 
@@ -15,7 +13,13 @@ function Card({ card, onClick }) {
       onClick={onClick}
       aria-label={isFaceUp ? card.emoji : 'Hidden card'}
     >
-      {isFaceUp ? card.emoji : '?'}
+      {/* To animate a flip, BOTH faces must exist in the DOM at all times and
+          the whole card rotates. (Swapping text can't rotate.) The faces are
+          decoration; the button's aria-label already describes the card. */}
+      <span className="card__inner" aria-hidden="true">
+        <span className="card__face card__face--back">?</span>
+        <span className="card__face card__face--front">{card.emoji}</span>
+      </span>
     </button>
   )
 }

@@ -28,6 +28,19 @@ export function createDeck() {
   return shuffle(cards)
 }
 
+// "Waiting" cards: face-up but not yet matched. Derived, not stored.
+// Exported so both the game logic and the UI use one definition.
+export function getWaiting(cards) {
+  return cards.filter((card) => card.isFlipped && !card.isMatched)
+}
+
+// Flip every face-up, unmatched card back over. Used after a mismatch.
+export function hideUnmatched(cards) {
+  return cards.map((card) =>
+    card.isFlipped && !card.isMatched ? { ...card, isFlipped: false } : card,
+  )
+}
+
 // Given the current cards and the id the player clicked, return the NEXT cards.
 // Pure function: it never modifies `cards`, it builds new objects instead.
 // React only notices a change when it sees a different object/array reference,
@@ -35,8 +48,7 @@ export function createDeck() {
 export function flipCard(cards, id) {
   const clicked = cards.find((card) => card.id === id)
 
-  // "Waiting" cards: face-up but not yet matched. Derived, not stored.
-  const waiting = cards.filter((card) => card.isFlipped && !card.isMatched)
+  const waiting = getWaiting(cards)
 
   // Ignore clicks that make no sense:
   if (clicked.isFlipped || clicked.isMatched) return cards // already face-up
