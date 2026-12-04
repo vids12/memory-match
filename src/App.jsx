@@ -12,6 +12,9 @@ function App() {
   // A plain number, so the effect below only re-runs when it really changes.
   const waitingCount = getWaiting(cards).length
 
+  // Derived, like waitingCount: "won" is just a fact about the cards.
+  const hasWon = cards.every((card) => card.isMatched)
+
   // Two unmatched cards face-up means a mismatch (a match would have set
   // isMatched). Wait a moment so the player can see them, then flip them back.
   // A timer is a side effect on the outside world, so it belongs in useEffect.
@@ -42,6 +45,11 @@ function App() {
     }
   }
 
+  function handleRestart() {
+    setCards(createDeck()) // safe here: an event handler, not the render body
+    setMoves(0)
+  }
+
   return (
     <main>
       <h1>Memory Match</h1>
@@ -55,6 +63,14 @@ function App() {
           />
         ))}
       </div>
+      {hasWon && (
+        <p className="win" role="status">
+          🎉 You won in {moves} moves!
+        </p>
+      )}
+      <button className="restart" onClick={handleRestart}>
+        {hasWon ? 'Play again' : 'Restart'}
+      </button>
     </main>
   )
 }
