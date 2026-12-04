@@ -5,6 +5,9 @@ import './App.css'
 
 function App() {
   const [cards, setCards] = useState(createDeck)
+  // Unlike "waiting cards", the move count can't be derived from `cards`:
+  // it's history, and the cards only know the present. So it's real state.
+  const [moves, setMoves] = useState(0)
 
   // A plain number, so the effect below only re-runs when it really changes.
   const waitingCount = getWaiting(cards).length
@@ -24,14 +27,25 @@ function App() {
   }, [waitingCount])
 
   function handleCardClick(id) {
-    // Functional update: React hands us the LATEST cards as `prev`.
-    // Use this form whenever the new state is computed from the old state.
-    setCards((prev) => flipCard(prev, id))
+    const next = flipCard(cards, id)
+
+    // flipCard returns the SAME array for ignored clicks (already face-up,
+    // board locked, ...), so a different array means the click really counted.
+    if (next === cards) return
+
+    setCards(next)
+
+    // A move = turning over a SECOND card. If one card was already waiting
+    // before this click, this click completes the pair.
+    if (getWaiting(cards).length === 1) {
+      setMoves((m) => m + 1)
+    }
   }
 
   return (
     <main>
       <h1>Memory Match</h1>
+      <p>Moves: {moves}</p>
       <div className="board">
         {cards.map((card) => (
           <Card
