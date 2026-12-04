@@ -27,3 +27,33 @@ export function createDeck() {
 
   return shuffle(cards)
 }
+
+// Given the current cards and the id the player clicked, return the NEXT cards.
+// Pure function: it never modifies `cards`, it builds new objects instead.
+// React only notices a change when it sees a different object/array reference,
+// so mutating in place (card.isFlipped = true) would silently do nothing.
+export function flipCard(cards, id) {
+  const clicked = cards.find((card) => card.id === id)
+
+  // "Waiting" cards: face-up but not yet matched. Derived, not stored.
+  const waiting = cards.filter((card) => card.isFlipped && !card.isMatched)
+
+  // Ignore clicks that make no sense:
+  if (clicked.isFlipped || clicked.isMatched) return cards // already face-up
+  if (waiting.length >= 2) return cards // two cards are already being compared
+
+  // Returning the SAME array tells React "nothing changed", so no re-render.
+
+  const [other] = waiting // the first flipped card, if any (else undefined)
+  const isMatch = other !== undefined && other.emoji === clicked.emoji
+
+  return cards.map((card) => {
+    if (card.id === clicked.id) {
+      return { ...card, isFlipped: true, isMatched: isMatch }
+    }
+    if (isMatch && card.id === other.id) {
+      return { ...card, isMatched: true }
+    }
+    return card // untouched cards keep the same object
+  })
+}
