@@ -11,3 +11,8 @@
 .card--face-up {
   background: #f5f5f4; /* face-up colour */
 }
+
+.card--matched {
+  background: #bbf7d0; /* green: this pair is done */
+  cursor: default;
+}
